@@ -157,9 +157,13 @@ def visible_orders(db):
 def filter_orders(db, filters):
     query = visible_orders(db)
     date = func.coalesce(Order.published_at, Order.created_at)
-    if filters.source:
+    if filters.sources:
+        query = query.filter(Order.source.in_(filters.sources))
+    elif filters.source:
         query = query.filter(Order.source == filters.source)
-    if filters.category:
+    if filters.categories:
+        query = query.filter(Order.category_group.in_(filters.categories))
+    elif filters.category:
         query = query.filter(Order.category_group == filters.category)
     if filters.q:
         for word in filters.q.casefold().split():
@@ -174,8 +178,11 @@ def filter_orders(db, filters):
         query = query.filter(Order.budget_currency == filters.budget_currency)
     if filters.with_budget:
         query = query.filter(Order.budget_min_num.is_not(None))
-    if filters.only_new:
-        query = query.filter(date >= datetime.now(timezone.utc) - timedelta(hours=1))
+    hours = filters.period_hours or (1 if filters.only_new else None)
+    if hours:
+        query = query.filter(date >= datetime.now(timezone.utc) - timedelta(hours=hours))
+    if filters.created_after:
+        query = query.filter(Order.created_at > as_utc(filters.created_after))
     if filters.include_ids is not None:
         query = query.filter(Order.id.in_(filters.include_ids))
     if filters.exclude_ids:
@@ -196,8 +203,9 @@ def get_orders(db: Database, filters: Annotated[OrderFilters, Query()]):
 
 @app.post("/api/orders/search", response_model=OrdersPage)
 def search_orders(db: Database, filters: OrderFilters):
+    seen_through = datetime.now(timezone.utc)
     query, date = filter_orders(db, filters)
-    return {"items": order_page(query, date, filters), "total": query.count()}
+    return {"items": order_page(query, date, filters), "total": query.count(), "seen_through": seen_through}
 
 
 @app.get("/api/sources")

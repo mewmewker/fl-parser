@@ -1,6 +1,6 @@
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from datetime import datetime
-from typing import Literal, Optional
+from typing import Annotated, Literal, Optional
 
 from order_data import as_utc
 
@@ -38,6 +38,8 @@ class OrderResponse(OrderBase):
 class OrderFilters(BaseModel):
     source: str | None = Field(default=None, max_length=80)
     category: str | None = Field(default=None, max_length=40)
+    sources: list[Annotated[str, Field(max_length=80)]] = Field(default_factory=list, max_length=30)
+    categories: list[Annotated[str, Field(max_length=40)]] = Field(default_factory=list, max_length=30)
     q: str | None = Field(default=None, max_length=200)
     budget_min: float | None = Field(default=None, ge=0, le=999_999_999)
     budget_max: float | None = Field(default=None, ge=0, le=999_999_999)
@@ -45,6 +47,8 @@ class OrderFilters(BaseModel):
     include_duplicates: bool = False
     with_budget: bool = False
     only_new: bool = False
+    period_hours: int | None = Field(default=None, ge=1, le=72)
+    created_after: datetime | None = None
     include_ids: list[int] | None = None
     exclude_ids: list[int] = Field(default_factory=list)
     sort: Literal["new", "old"] = "new"
@@ -62,3 +66,4 @@ class OrderFilters(BaseModel):
 class OrdersPage(BaseModel):
     items: list[OrderResponse]
     total: int
+    seen_through: datetime

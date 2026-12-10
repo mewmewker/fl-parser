@@ -39,16 +39,22 @@
                             <input type="search" id="search" maxlength="200" placeholder="Например, дизайн сайта или Telegram-бот">
                         </label>
                         <div class="field">
-                            <label for="category-filter">Категория</label>
-                            <select id="category-filter"><option value="">Все категории</option></select>
+                            <span id="category-label">Категории</span>
+                            <details id="category-filter" class="multi-filter" name="order-filter">
+                                <summary aria-labelledby="category-label category-value"><span id="category-value">Все категории</span></summary>
+                                <div class="filter-choices" role="group" aria-labelledby="category-label"></div>
+                            </details>
                         </div>
                     </div>
-                    <button class="plain mobile-options" type="button" id="mobile-options" aria-expanded="false" aria-controls="filter-options saved-options">Расширенные фильтры</button>
+                    <button class="plain mobile-options" type="button" id="mobile-options" aria-expanded="false" aria-controls="filter-options">Расширенные фильтры</button>
                     <div class="filter-grid" id="filter-options">
-                        <label class="field">
-                            <span>Биржа</span>
-                            <select id="source-filter"><option value="">Все биржи</option></select>
-                        </label>
+                        <div class="field">
+                            <span id="source-label">Биржи</span>
+                            <details id="source-filter" class="multi-filter" name="order-filter">
+                                <summary aria-labelledby="source-label source-value"><span id="source-value">Все биржи</span></summary>
+                                <div class="filter-choices" role="group" aria-labelledby="source-label"></div>
+                            </details>
+                        </div>
                         <label class="field">
                             <span>Сортировка</span>
                             <select id="sort-filter">
@@ -63,7 +69,10 @@
                         </div>
                     </div>
                     <div class="chips" id="chips" aria-label="Быстрые фильтры">
-                        <button class="chip" type="button" data-chip="new">За последний час</button>
+                        <button class="chip" type="button" data-period="1">За час</button>
+                        <button class="chip" type="button" data-period="24">За сутки</button>
+                        <button class="chip" type="button" data-period="72">За 3 дня</button>
+                        <button class="chip" type="button" id="budget-preset">От 10 000 ₽</button>
                         <button class="chip" type="button" data-chip="with-budget">С бюджетом</button>
                         <button class="chip" type="button" data-chip="favorites"><span aria-hidden="true">☆</span> Избранное</button>
                         <button class="chip" type="button" data-chip="hide-read">Скрыть прочитанные</button>
