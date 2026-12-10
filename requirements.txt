@@ -1,0 +1,11 @@
+fastapi>=0.115,<1
+uvicorn[standard]
+sqlalchemy
+beautifulsoup4
+lxml
+python-dotenv
+apscheduler>=3.10,<4
+pydantic>=2,<3
+playwright
+flru-parser>=0.5,<0.6
+tzdata

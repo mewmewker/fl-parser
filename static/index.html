@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ru" data-theme="light">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Лента заказов — Фриланс</title>
+    <link rel="stylesheet" href="/static/styles.css">
+    <script defer src="/static/app.js"></script>
+</head>
+<body>
+    <header class="topbar">
+        <div class="shell topbar-inner">
+            <a class="brand" href="/"><span class="brand-icon" aria-hidden="true"></span>Фриланс</a>
+            <button type="button" class="icon-button" id="theme-toggle" aria-label="Тёмная тема" aria-pressed="false" title="Переключить тему">☾</button>
+        </div>
+    </header>
+
+    <main class="shell">
+        <header class="page-header">
+            <div>
+                <h1>Лента заказов</h1>
+                <p>Проекты с фриланс-бирж в одном месте</p>
+            </div>
+            <button type="button" class="primary" id="refresh-btn"><span aria-hidden="true">↻</span> Обновить ленту</button>
+        </header>
+
+        <section class="summary" aria-label="Сводка заказов">
+            <div class="metric"><span>Всего в базе</span><strong id="metric-total">—</strong></div>
+            <div class="metric"><span>Добавлено за 24 часа</span><strong id="metric-new">—</strong></div>
+            <div class="metric"><span>Биржи на связи</span><strong id="metric-sources">—</strong></div>
+        </section>
+
+        <div class="page-grid">
+            <section class="feed" aria-label="Заказы">
+                <form id="filters" class="panel filters">
+                    <label class="field search-field">
+                        <span>Поиск</span>
+                        <input type="search" id="search" maxlength="200" placeholder="Например, дизайн сайта или Telegram-бот">
+                    </label>
+                    <button class="plain mobile-options" type="button" id="mobile-options" aria-expanded="false" aria-controls="filter-options saved-options">Расширенные фильтры</button>
+                    <div class="filter-grid" id="filter-options">
+                        <label class="field">
+                            <span>Биржа</span>
+                            <select id="source-filter"><option value="">Все биржи</option></select>
+                        </label>
+                        <label class="field">
+                            <span>Сортировка</span>
+                            <select id="sort-filter">
+                                <option value="new">Сначала новые</option>
+                                <option value="old">Сначала старые</option>
+                            </select>
+                        </label>
+                        <div class="budget-fields">
+                            <label class="field"><span>Бюджет от</span><input type="number" id="budget-min" placeholder="0" min="0" max="999999999" step="any"></label>
+                            <label class="field"><span>До</span><input type="number" id="budget-max" placeholder="Любой" min="0" max="999999999" step="any"></label>
+                            <label class="field"><span>Валюта</span><select id="budget-currency"><option value="">Любая</option></select></label>
+                        </div>
+                    </div>
+                    <div class="chips" id="chips" aria-label="Быстрые фильтры">
+                        <button class="chip" type="button" data-chip="new">За последний час</button>
+                        <button class="chip" type="button" data-chip="with-budget">С бюджетом</button>
+                        <button class="chip" type="button" data-chip="favorites"><span aria-hidden="true">☆</span> Избранное</button>
+                        <button class="chip" type="button" data-chip="hide-read">Скрыть прочитанные</button>
+                        <button class="chip" type="button" data-chip="show-dups">Показать дубли</button>
+                    </div>
+                    <div class="saved-bar" id="saved-options">
+                        <select id="saved-searches" aria-label="Сохранённые поиски"><option value="">Сохранённые поиски</option></select>
+                        <button class="plain" type="button" id="save-search">Сохранить</button>
+                        <button class="plain" type="button" id="delete-search" disabled>Удалить</button>
+                        <button class="plain reset" type="reset">Сбросить фильтры</button>
+                    </div>
+                </form>
+
+                <div class="feed-status">
+                    <span id="status-text" role="status">Загружаем заказы…</span>
+                    <span id="last-update"></span>
+                </div>
+                <div id="missed-badge" class="missed-badge" hidden></div>
+                <div id="orders-container" aria-busy="true">
+                    <div class="panel empty"><strong>Загружаем заказы…</strong></div>
+                </div>
+                <button class="more" type="button" id="load-more" hidden>Загрузить ещё</button>
+            </section>
+
+            <aside class="sidebar" aria-label="Состояние и статистика">
+                <section class="panel source-panel" aria-labelledby="sources-heading">
+                    <header class="panel-heading">
+                        <h2 id="sources-heading">Источники</h2>
+                        <p>Результат последнего сбора</p>
+                    </header>
+                    <ul id="collector-list" class="collector-list"><li>Загружаем состояние…</li></ul>
+                </section>
+                <section class="panel activity" aria-labelledby="activity-heading">
+                    <header class="panel-heading">
+                        <h2 id="activity-heading">Добавленные заказы</h2>
+                        <p>Последние 7 дней</p>
+                    </header>
+                    <div id="chart" class="chart" aria-label="Добавленные заказы по дням"><p>Загружаем статистику…</p></div>
+                </section>
+            </aside>
+        </div>
+    </main>
+
+    <dialog id="save-dialog" aria-labelledby="save-heading">
+        <form id="save-form">
+            <h2 id="save-heading">Сохранить поиск</h2>
+            <label class="field"><span>Название</span><input id="saved-name" maxlength="60" required autofocus></label>
+            <div class="dialog-actions">
+                <button class="plain" type="button" id="cancel-save">Отмена</button>
+                <button class="primary" type="submit">Сохранить</button>
+            </div>
+        </form>
+    </dialog>
+</body>
+</html>
