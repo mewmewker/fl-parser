@@ -14,6 +14,7 @@ class Order(Base):
     title = Column(String)
     description = Column(Text, nullable=True)
     category = Column(String, nullable=True)
+    category_group = Column(String, index=True)
     budget = Column(String, nullable=True)
     url = Column(String)
     simhash = Column(BigInteger, default=0)

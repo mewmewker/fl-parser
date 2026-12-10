@@ -2,10 +2,11 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from sqlalchemy import create_engine, inspect, text
+from sqlalchemy import create_engine, inspect, or_, text
 from sqlalchemy.engine import make_url
 from sqlalchemy.orm import declarative_base, sessionmaker
 
+from categories import order_category
 from dedup import simhash
 from order_data import parse_budget, search_text, url_key
 
@@ -42,6 +43,7 @@ def ensure_schema():
         "budget_currency": "VARCHAR",
         "url_key": "VARCHAR",
         "search_text": "TEXT",
+        "category_group": "VARCHAR",
     }
     with engine.begin() as conn:
         schema = inspect(conn)
@@ -63,13 +65,18 @@ def ensure_schema():
     # Keep numeric IDs used by existing browser bookmarks and favourites.
     while True:
         with SessionLocal.begin() as db:
-            rows = db.query(Order).filter(Order.search_text.is_(None)).limit(500).all()
+            rows = db.query(Order).filter(
+                or_(Order.search_text.is_(None), Order.category_group.is_(None)),
+            ).limit(500).all()
             if not rows:
                 break
             for order in rows:
-                order.search_text = search_text(order.title, order.description, order.category)
-                order.url_key = url_key(order.url or "")
-                order.budget_min_num, order.budget_max_num, order.budget_currency = parse_budget(order.budget)
-                order.simhash = simhash(f"{order.title or ''} {order.description or ''}")
-                if order.is_duplicate is None:
-                    order.is_duplicate = False
+                if order.search_text is None:
+                    order.search_text = search_text(order.title, order.description, order.category)
+                    order.url_key = url_key(order.url or "")
+                    order.budget_min_num, order.budget_max_num, order.budget_currency = parse_budget(order.budget)
+                    order.simhash = simhash(f"{order.title or ''} {order.description or ''}")
+                    if order.is_duplicate is None:
+                        order.is_duplicate = False
+                if order.category_group is None:
+                    order.category_group = order_category(order.source, order.title, order.category, order.url or "")

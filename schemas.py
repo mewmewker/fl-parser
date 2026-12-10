@@ -21,6 +21,7 @@ class OrderResponse(OrderBase):
     model_config = ConfigDict(from_attributes=True)
 
     id: int
+    category_group: str
     is_duplicate: bool = False
     duplicate_of_id: Optional[int] = None
     budget_min_num: Optional[float] = None
@@ -36,6 +37,7 @@ class OrderResponse(OrderBase):
 
 class OrderFilters(BaseModel):
     source: str | None = Field(default=None, max_length=80)
+    category: str | None = Field(default=None, max_length=40)
     q: str | None = Field(default=None, max_length=200)
     budget_min: float | None = Field(default=None, ge=0, le=999_999_999)
     budget_max: float | None = Field(default=None, ge=0, le=999_999_999)

@@ -6,11 +6,11 @@ const labels = {
     workzilla: 'Workzilla', toptal: 'Toptal', '99designs': '99designs',
 };
 const fieldIds = {
-    q: 'search', source: 'source-filter', sort: 'sort-filter', budgetMin: 'budget-min',
+    q: 'search', category: 'category-filter', source: 'source-filter', sort: 'sort-filter', budgetMin: 'budget-min',
     budgetMax: 'budget-max', currency: 'budget-currency',
 };
 const filterKeys = {
-    q: 'filter_q', source: 'filter_source', sort: 'filter_sort',
+    q: 'filter_q', category: 'filter_category', source: 'filter_source', sort: 'filter_sort',
     budgetMin: 'filter_budget_min', budgetMax: 'filter_budget_max', currency: 'filter_currency',
 };
 const byId = id => document.getElementById(id);
@@ -267,6 +267,7 @@ async function searchOrders(filters, signal) {
     const cutoff = Date.now() - 3600000;
     const matches = feed.orders.filter(order => {
         if (filters.source && order.source !== filters.source) return false;
+        if (filters.category && order.category_group !== filters.category) return false;
         if (order.is_duplicate && !filters.include_duplicates) return false;
         if (included && !included.has(order.id) || excluded.has(order.id)) return false;
         if (filters.only_new && orderDate(order) < cutoff) return false;
@@ -323,7 +324,7 @@ async function loadOrders({ append = false, silent = false } = {}) {
     for (const [key, value] of Object.entries(values)) localStorage.setItem(filterKeys[key], value);
     localStorage.setItem('active_chips', JSON.stringify([...chips]));
     const filters = {
-        q: values.q.trim(), source: values.source || null, sort: values.sort,
+        q: values.q.trim(), category: values.category || null, source: values.source || null, sort: values.sort,
         budget_min: minimum, budget_max: maximum, budget_currency: values.currency || null,
         include_duplicates: chips.has('show-dups') || chips.has('favorites'),
         with_budget: chips.has('with-budget'), only_new: chips.has('new'),
@@ -395,6 +396,7 @@ function renderStats(data) {
     byId('metric-total').textContent = number.format(data.total);
     byId('metric-total').dataset.count = data.total;
     byId('metric-new').textContent = number.format(data.new_24h);
+    replaceOptions(fields.category, Object.entries(data.categories ?? {}), 'Все категории');
     replaceOptions(fields.currency, data.currencies.map(code => [code, code]), 'Любая');
     const max = Math.max(1, ...data.by_day.map(day => day.count));
     const columns = data.by_day.map(day => {

@@ -33,10 +33,16 @@
         <div class="page-grid">
             <section class="feed" aria-label="Заказы">
                 <form id="filters" class="panel filters">
-                    <label class="field search-field">
-                        <span>Поиск</span>
-                        <input type="search" id="search" maxlength="200" placeholder="Например, дизайн сайта или Telegram-бот">
-                    </label>
+                    <div class="primary-filters">
+                        <label class="field search-field">
+                            <span>Поиск</span>
+                            <input type="search" id="search" maxlength="200" placeholder="Например, дизайн сайта или Telegram-бот">
+                        </label>
+                        <div class="field">
+                            <label for="category-filter">Категория</label>
+                            <select id="category-filter"><option value="">Все категории</option></select>
+                        </div>
+                    </div>
                     <button class="plain mobile-options" type="button" id="mobile-options" aria-expanded="false" aria-controls="filter-options saved-options">Расширенные фильтры</button>
                     <div class="filter-grid" id="filter-options">
                         <label class="field">

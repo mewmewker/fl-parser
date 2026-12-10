@@ -77,7 +77,9 @@ h1 { font-size: clamp(29px, 4vw, 44px); font-weight: 750; letter-spacing: -.045e
     color: var(--text); font-size: 14px; font-weight: 400;
 }
 .field input::placeholder { color: var(--muted); }
-.search-field input { min-height: 43px; background: var(--subtle); }
+.primary-filters { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 10px; }
+.primary-filters :is(input, select) { min-height: 43px; }
+.search-field input { background: var(--subtle); }
 .filter-grid { margin-top: 12px; display: grid; gap: 10px; grid-template-columns: minmax(120px, 1fr) minmax(143px, 1fr) minmax(0, 1.45fr); }
 .budget-fields { display: grid; gap: 8px; grid-template-columns: repeat(2, minmax(0, 1fr)) minmax(74px, .75fr); min-width: 0; }
 .chips, .saved-bar { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; margin-top: 14px; }
@@ -165,6 +167,7 @@ dialog h2 { margin-bottom: 12px; }
     .metric span { font-size: 11px; min-height: 32px; line-height: 1.3; }
     .metric strong { font-size: 22px; }
     .filters { padding: 12px; }
+    .primary-filters { grid-template-columns: minmax(0, 1fr); }
     .filters:not(.show-options) :is(.filter-grid, .saved-bar) { display: none; }
     .mobile-options { display: flex; padding-inline: 0; gap: 5px; margin-top: 6px; }
     .mobile-options::after { content: "＋"; }

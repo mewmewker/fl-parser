@@ -14,6 +14,7 @@ from sqlalchemy import func, or_, text
 from sqlalchemy.orm import Session
 
 from backup import backup_db
+from categories import CATEGORY_LABELS, order_category
 from collectors import ALL_COLLECTORS
 from database import ROOT, SessionLocal, ensure_schema, get_db, is_sqlite
 from dedup import find_duplicate, simhash
@@ -79,6 +80,7 @@ def save_orders(db, source, orders):
                 data[name] = data[name] or getattr(existing, name)
         data["budget_min_num"], data["budget_max_num"], data["budget_currency"] = parse_budget(data["budget"])
         data["search_text"] = search_text(title, data["description"], data["category"])
+        data["category_group"] = order_category(source, title, data["category"], url)
         data["simhash"] = simhash(f"{title} {data['description'] or ''}")
         if existing:
             for name, value in data.items():
@@ -157,6 +159,8 @@ def filter_orders(db, filters):
     date = func.coalesce(Order.published_at, Order.created_at)
     if filters.source:
         query = query.filter(Order.source == filters.source)
+    if filters.category:
+        query = query.filter(Order.category_group == filters.category)
     if filters.q:
         for word in filters.q.casefold().split():
             query = query.filter(Order.search_text.contains(word, autoescape=True))
@@ -244,6 +248,7 @@ def get_stats(db: Database, since: datetime | None = None):
     return {
         "by_day": by_day,
         "by_source": by_source,
+        "categories": CATEGORY_LABELS,
         "currencies": currencies,
         "total": sum(by_source.values()),
         "new_24h": query.filter(Order.created_at >= now - timedelta(hours=24)).count(),
